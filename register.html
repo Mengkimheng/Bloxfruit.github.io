@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create account — CartridgeVault</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="/index.html" class="brand">
+    <span class="mark"></span>
+    <span class="pixel">CartridgeVault</span>
+  </a>
+  <div class="nav-links" id="nav-auth-slot"></div>
+</nav>
+
+<main>
+  <div class="auth-shell">
+    <div class="card">
+      <h1>Create your account</h1>
+      <p class="sub">Free to join. List accounts to sell or start browsing.</p>
+
+      <div class="form-msg" id="form-msg"></div>
+
+      <form id="register-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" minlength="3" maxlength="20" required />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+
+      <div class="switch">Already have an account? <a href="/login.html">Log in</a></div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+  const form = document.getElementById('register-form');
+  const msg = document.getElementById('form-msg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      await api('/api/register', { method: 'POST', body: JSON.stringify({ username, email, password }) });
+      window.location.href = '/dashboard.html';
+    } catch (err) {
+      showMsg(msg, err.message, 'error');
+    }
+  });
+</script>
+</body>
+</html>

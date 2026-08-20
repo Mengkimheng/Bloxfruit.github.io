@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — CartridgeVault</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="/index.html" class="brand">
+    <span class="mark"></span>
+    <span class="pixel">CartridgeVault</span>
+  </a>
+  <div class="nav-links" id="nav-auth-slot"></div>
+</nav>
+
+<main>
+  <div class="dash-header">
+    <h1 id="welcome">Your dashboard</h1>
+    <p>List a game account for sale, or manage your existing listings.</p>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <h1 style="font-size:16px;">Sell an account</h1>
+      <p class="sub">Fill in the details buyers will see.</p>
+
+      <div class="form-msg" id="form-msg"></div>
+
+      <form id="listing-form">
+        <div class="field">
+          <label for="game">Game</label>
+          <input type="text" id="game" name="game" placeholder="e.g. Valorant" required />
+        </div>
+        <div class="field">
+          <label for="title">Listing title</label>
+          <input type="text" id="title" name="title" placeholder="e.g. Diamond Rank — 60 Skins" required />
+        </div>
+        <div class="field">
+          <label for="rank_level">Rank / level (optional)</label>
+          <input type="text" id="rank_level" name="rank_level" placeholder="e.g. Diamond II" />
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" placeholder="Skins, rank history, region, email access, etc." required></textarea>
+        </div>
+        <div class="field">
+          <label for="price">Price (USD)</label>
+          <input type="number" id="price" name="price" min="0.01" step="0.01" placeholder="49.99" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Publish listing</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="section-title">
+        <h2>Your listings</h2>
+        <span class="count" id="mine-count"></span>
+      </div>
+      <div class="grid" id="mine-grid"></div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+  (async function guard() {
+    try {
+      const me = await api('/api/me');
+      document.getElementById('welcome').textContent = `Welcome, ${me.username}`;
+    } catch {
+      window.location.href = '/login.html';
+    }
+  })();
+
+  async function loadMine() {
+    const grid = document.getElementById('mine-grid');
+    const count = document.getElementById('mine-count');
+    const mine = await api('/api/listings/mine');
+    count.textContent = `${mine.length} listing${mine.length === 1 ? '' : 's'}`;
+    grid.innerHTML = mine.length
+      ? mine.map((l) => cartridgeCard(l, { showRemove: true })).join('')
+      : '<div class="empty-state">You haven\'t listed any accounts yet.</div>';
+
+    grid.querySelectorAll('[data-remove]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await api(`/api/listings/${btn.dataset.remove}`, { method: 'DELETE' });
+        loadMine();
+      });
+    });
+  }
+
+  const form = document.getElementById('listing-form');
+  const msg = document.getElementById('form-msg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      game: document.getElementById('game').value.trim(),
+      title: document.getElementById('title').value.trim(),
+      rank_level: document.getElementById('rank_level').value.trim(),
+      description: document.getElementById('description').value.trim(),
+      price: document.getElementById('price').value,
+    };
+    try {
+      await api('/api/listings', { method: 'POST', body: JSON.stringify(payload) });
+      showMsg(msg, 'Listing published!', 'success');
+      form.reset();
+      loadMine();
+    } catch (err) {
+      showMsg(msg, err.message, 'error');
+    }
+  });
+
+  loadMine();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Log in — CartridgeVault</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="/index.html" class="brand">
+    <span class="mark"></span>
+    <span class="pixel">CartridgeVault</span>
+  </a>
+  <div class="nav-links" id="nav-auth-slot"></div>
+</nav>
+
+<main>
+  <div class="auth-shell">
+    <div class="card">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to manage your listings and purchases.</p>
+
+      <div class="form-msg" id="form-msg"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+
+      <div class="switch">Don't have an account? <a href="/register.html">Create one</a></div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/main.js"></script>
+<script>
+  const form = document.getElementById('login-form');
+  const msg = document.getElementById('form-msg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+      await api('/api/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+      window.location.href = '/dashboard.html';
+    } catch (err) {
+      showMsg(msg, err.message, 'error');
+    }
+  });
+</script>
+</body>
+</html>
